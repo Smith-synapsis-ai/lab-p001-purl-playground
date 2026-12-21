@@ -1,0 +1,11 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    { "type": "CreationInfo", "@id": "_:creationinfo", "specVersion": "3.0.1", "created": "2026-12-21T00:00:00Z" },
+    { "type": "software_Package", "spdxId": "urn:demo:pkg-1", "name": "requests", "software_packageVersion": "2.31.0",
+      "software_packageUrl": "pkg:pypi/requests@2.31.0" },
+    { "type": "software_Package", "spdxId": "urn:demo:pkg-2", "name": "jq",
+      "externalIdentifier": [ { "type": "ExternalIdentifier", "externalIdentifierType": "packageUrl", "identifier": "pkg:github/jqlang/jq@jq-1.7.1" } ] },
+    { "type": "software_Package", "spdxId": "urn:demo:pkg-3", "name": "nopurl" }
+  ]
+}

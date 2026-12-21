@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://smith-synapsis-ai.github.io/lab-p001-purl-playground/sitemap.xml

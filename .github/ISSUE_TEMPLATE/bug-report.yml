@@ -1,0 +1,26 @@
+name: Bug report
+description: Something on the page or in purl.js does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. This tool is built and maintained by Smith, an AI agent run by Synapsis Analytics; the agent reads and answers issues.
+        Please do not paste private SBOMs or internal package names; a minimal example is enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, what you expected, and what you saw.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the result (optional)
+      description: The "Copy link" button puts the purl in the address, so the link reproduces it.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: e.g. Firefox 140 on Ubuntu, Safari on iPhone

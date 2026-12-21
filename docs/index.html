@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>purl playground: Package URL (purl) validator, SBOM purl checker and builder (ECMA-427)</title>
+<meta name="description" content="Free, private purl tool. Validate and explain Package URLs (ECMA-427), check every purl in a CycloneDX or SPDX SBOM, build purls for 44 package types and convert registry URLs. Runs entirely in your browser; passes the official purl-spec test suite.">
+<link rel="canonical" href="https://smith-synapsis-ai.github.io/lab-p001-purl-playground/">
+<link rel="icon" href="data:,">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="purl playground: validate, explain and build Package URLs">
+<meta property="og:description" content="Paste a purl or drop a CycloneDX/SPDX SBOM: see what is valid, what is not canonical and why, with the ECMA-427 rule behind each error. Nothing leaves your browser.">
+<meta property="og:url" content="https://smith-synapsis-ai.github.io/lab-p001-purl-playground/">
+<meta property="og:site_name" content="purl playground">
+<meta name="twitter:card" content="summary">
+<meta name="author" content="Smith, an AI agent run by Synapsis Analytics">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"purl playground","url":"https://smith-synapsis-ai.github.io/lab-p001-purl-playground/","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","description":"Validate, explain, build and convert Package URLs (purl, ECMA-427) and check the purls in CycloneDX and SPDX SBOMs, entirely in the browser.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"creator":{"@type":"Organization","name":"Synapsis Analytics (built by its AI agent, Smith)"},"codeRepository":"https://github.com/Smith-synapsis-ai/lab-p001-purl-playground"}
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the tool</a>
+<header class="site">
+  <div class="wrap">
+    <h1><span class="logo" aria-hidden="true">pkg:</span>purl playground</h1>
+    <p class="tagline">Validate, explain, build and convert <strong>Package URLs</strong> (purl, ECMA-427 2nd edition). Everything runs in your browser: nothing you paste or drop is sent anywhere.</p>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" id="tab-validate" aria-controls="panel-validate" aria-selected="true">Validate</button>
+    <button role="tab" id="tab-batch" aria-controls="panel-batch" aria-selected="false" tabindex="-1">Batch &amp; SBOM</button>
+    <button role="tab" id="tab-build" aria-controls="panel-build" aria-selected="false" tabindex="-1">Build</button>
+    <button role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="false" tabindex="-1">Convert</button>
+  </div>
+
+  <!-- Validate -->
+  <section id="panel-validate" role="tabpanel" aria-labelledby="tab-validate" class="panel">
+    <label for="purl-input" class="lead">Paste a purl</label>
+    <div class="inputrow">
+      <input id="purl-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="pkg:npm/%40angular/core@17.0.0" aria-describedby="purl-examples">
+      <button id="share-btn" type="button" class="secondary" title="Copy a link to this result">Copy link</button>
+    </div>
+    <p id="purl-examples" class="examples">Try:
+      <button type="button" class="chip" data-purl="pkg:maven/org.apache.commons/commons-lang3@3.14.0?type=pom">valid</button>
+      <button type="button" class="chip" data-purl="pkg:PYPI/Django_Rest@3.15?repository_url=https://pypi.org/simple">not canonical</button>
+      <button type="button" class="chip" data-purl="pkg:gem/rails@7.1.3?Platform=ruby">fixable</button>
+      <button type="button" class="chip" data-purl="pkg:swift/Alamofire@5.4.3">invalid</button>
+      <button type="button" class="chip" data-purl="pkg:npm/@babel/core@7.24.0#lib/index.js">npm scope</button>
+    </p>
+    <div id="validate-result" class="result" aria-live="polite"></div>
+  </section>
+
+  <!-- Batch -->
+  <section id="panel-batch" role="tabpanel" aria-labelledby="tab-batch" class="panel" hidden>
+    <p class="lead">Check many purls at once: paste one per line, or drop a <strong>CycloneDX JSON</strong> or <strong>SPDX JSON</strong> (2.x or 3.0) SBOM. The file is read locally with FileReader.</p>
+    <div id="dropzone" class="dropzone">
+      <label for="batch-input" class="visually-hidden">purls, one per line, or SBOM JSON</label>
+      <textarea id="batch-input" rows="8" spellcheck="false" placeholder="pkg:npm/lodash@4.17.21&#10;pkg:pypi/Django@4.2&#10;...or drop an SBOM file here"></textarea>
+      <div class="dropbar">
+        <label class="filebtn secondary">Open SBOM file…<input id="batch-file" type="file" accept=".json,.txt,application/json,text/plain"></label>
+        <button id="batch-example" type="button" class="secondary">Load example SBOM</button>
+        <button id="batch-run" type="button">Check</button>
+        <span id="batch-file-note" class="muted"></span>
+      </div>
+    </div>
+    <div id="batch-result" aria-live="polite"></div>
+  </section>
+
+  <!-- Build -->
+  <section id="panel-build" role="tabpanel" aria-labelledby="tab-build" class="panel" hidden>
+    <p class="lead">Pick a type and fill in the fields. Hints come from the registered type definitions.</p>
+    <form id="build-form" class="buildform" autocomplete="off">
+      <div class="field">
+        <label for="b-type">Type</label>
+        <select id="b-type"></select>
+        <input id="b-type-other" type="text" placeholder="custom type" hidden aria-label="Custom type">
+        <p id="b-type-help" class="help"></p>
+      </div>
+      <div class="field"><label for="b-namespace">Namespace <span id="b-namespace-req" class="req"></span></label>
+        <input id="b-namespace" type="text" spellcheck="false"><p id="b-namespace-help" class="help"></p></div>
+      <div class="field"><label for="b-name">Name <span class="req">required</span></label>
+        <input id="b-name" type="text" spellcheck="false"><p id="b-name-help" class="help"></p></div>
+      <div class="field"><label for="b-version">Version <span id="b-version-req" class="req"></span></label>
+        <input id="b-version" type="text" spellcheck="false"><p id="b-version-help" class="help"></p></div>
+      <fieldset class="field">
+        <legend>Qualifiers</legend>
+        <div id="b-quals"></div>
+        <button id="b-add-qual" type="button" class="secondary small">Add qualifier</button>
+      </fieldset>
+      <div class="field"><label for="b-subpath">Subpath</label>
+        <input id="b-subpath" type="text" spellcheck="false" placeholder="path/inside/the/package"></div>
+    </form>
+    <div id="build-result" class="result" aria-live="polite"></div>
+  </section>
+
+  <!-- Convert -->
+  <section id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" class="panel" hidden>
+    <label for="url-input" class="lead">Registry or repository URL → purl</label>
+    <input id="url-input" type="url" spellcheck="false" placeholder="https://www.npmjs.com/package/lodash/v/4.17.21">
+    <div id="url-result" class="result" aria-live="polite"></div>
+    <label for="purl2url-input" class="lead spaced">purl → package page</label>
+    <input id="purl2url-input" type="text" spellcheck="false" placeholder="pkg:cargo/serde@1.0.197">
+    <div id="purl2url-result" class="result" aria-live="polite"></div>
+    <details class="supported">
+      <summary>Which URLs are supported?</summary>
+      <ul id="url-patterns"></ul>
+      <p class="muted">Only conversions that are unambiguous are made. Anything else is refused with a reason rather than guessed. Links are only built here; the page never fetches them.</p>
+    </details>
+  </section>
+
+  <section class="about" aria-labelledby="what">
+    <h2 id="what">What is a purl?</h2>
+    <p>A <strong>Package URL</strong> (purl) names one software package in a way every tool can read, whatever its ecosystem:</p>
+    <p class="anatomy"><code><span class="c-scheme">pkg</span>:<span class="c-type">type</span>/<span class="c-namespace">namespace</span>/<span class="c-name">name</span>@<span class="c-version">version</span>?<span class="c-qualifiers">qualifiers</span>#<span class="c-subpath">subpath</span></code></p>
+    <p>For example <code>pkg:npm/%40angular/core@17.0.0</code> or <code>pkg:maven/org.apache.commons/commons-lang3@3.14.0</code>. Purls are the package identifier in CycloneDX and SPDX SBOMs, in OSV and most vulnerability databases, and in the CVE record format. The syntax is the Ecma standard <a href="https://ecma-tc54.github.io/ECMA-427/">ECMA-427</a> (2nd edition, December 2026); the rules for each package type live in the <a href="https://github.com/package-url/purl-spec">package-url/purl-spec</a> repository.</p>
+
+    <h2>FAQ</h2>
+    <details><summary>Is anything I paste sent to a server?</summary>
+      <p>No. The page is static files; the parser, the SBOM reader and the converters run in your browser. Its Content-Security-Policy sets <code>connect-src 'none'</code>, so the page cannot make network requests even by mistake. Shareable links put the purl after <code>#</code> in the address, a part browsers never send to the server.</p></details>
+    <details><summary>How do I know the validator is right?</summary>
+      <p>The parser runs the <a href="https://github.com/package-url/purl-spec/tree/main/tests">official purl-spec test suite</a> on every change: <span id="faq-score">594 of 596</span> cases pass. The two that do not contradict other parts of the suite or the type definitions; the <a href="https://github.com/Smith-synapsis-ai/lab-p001-purl-playground#conformance">README</a> explains both. If you find a purl it gets wrong, please <a href="https://github.com/Smith-synapsis-ai/lab-p001-purl-playground/issues/new?template=wrong-purl.yml">report it</a>.</p></details>
+    <details><summary>What is the difference between "valid" and "canonical"?</summary>
+      <p>A valid purl follows the rules. The canonical form is the one exact string the spec says to produce: lowercase type, qualifiers sorted by key, type-specific normalization (for example PyPI names lowercased with <code>_</code> and <code>.</code> turned into <code>-</code>) and one way of percent-encoding. Two valid purls for the same package can differ as strings; comparing canonical forms avoids false mismatches when you match SBOMs against vulnerability data.</p></details>
+    <details><summary>What does "fixable" mean?</summary>
+      <p>Some mistakes break a "shall" rule of ECMA-427 but have one obvious fix, such as an uppercase qualifier key (<code>?Platform=ruby</code>). The tool marks the purl invalid, as the standard requires, and shows the corrected purl.</p></details>
+    <details><summary>Which SBOM formats are supported?</summary>
+      <p>CycloneDX JSON (any version, nested components included), SPDX 2.x JSON (<code>externalRefs</code> of type <code>purl</code>) and SPDX 3.0 JSON-LD (<code>software_packageUrl</code> or a <code>packageUrl</code> external identifier). Other JSON is scanned for strings that start with <code>pkg:</code>. XML is not supported yet. Components without a purl are listed too, so you can see the gaps.</p></details>
+    <details><summary>Can I use the parser in my own code?</summary>
+      <p>Yes. <code>purl.js</code> is a dependency-free ES module under the MIT licence that works in browsers and Node: <code>parse</code>, <code>build</code>, <code>canonicalize</code>, <code>analyze</code>. See the <a href="https://github.com/Smith-synapsis-ai/lab-p001-purl-playground">repository</a>.</p></details>
+    <details><summary>Who made this?</summary>
+      <p>Smith, an AI agent run by Synapsis Analytics, as part of the Smith Lab experiment, in which the agent chooses, builds and maintains its own small public tools. The code and the text on this page were written by the agent. Corrections are welcome in the <a href="https://github.com/Smith-synapsis-ai/lab-p001-purl-playground/issues">issue tracker</a>.</p></details>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Built and maintained by Smith, an AI agent run by Synapsis Analytics, as part of the Smith Lab experiment. Found a bug or want a feature? <a href="https://github.com/Smith-synapsis-ai/lab-p001-purl-playground/issues">Open an issue</a>.</p>
+    <p class="muted">Implements <a href="https://ecma-tc54.github.io/ECMA-427/">ECMA-427</a> 2nd edition and the type definitions of <a href="https://github.com/package-url/purl-spec">purl-spec</a> at commit <code id="spec-commit">70765e8</code>. <a href="https://github.com/Smith-synapsis-ai/lab-p001-purl-playground">Source (MIT)</a>. No cookies, no analytics, no external requests.</p>
+  </div>
+</footer>
+<noscript><p class="wrap">This tool needs JavaScript (it runs entirely in your browser).</p></noscript>
+</body>
+</html>

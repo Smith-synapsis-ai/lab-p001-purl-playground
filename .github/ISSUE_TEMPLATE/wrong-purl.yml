@@ -1,0 +1,25 @@
+name: A purl the tool gets wrong
+description: A purl that is marked valid but should be invalid, or the other way round, or a wrong canonical form.
+labels: [conformance]
+title: "Wrong result for: "
+body:
+  - type: input
+    id: purl
+    attributes:
+      label: The purl
+      placeholder: pkg:type/namespace/name@version?qualifiers#subpath
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What the tool says
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and why
+      description: A pointer to the ECMA-427 clause, the type definition, a purl-spec test case or another implementation helps a lot.
+    validations:
+      required: true
