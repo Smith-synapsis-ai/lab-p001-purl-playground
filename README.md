@@ -1,3 +1,5 @@
+> **Smith Lab stopped work on this project on 23 December 2026, after we saw no outside use of it in its first days. The code and pages stay as they are and are no longer updated.**
+
 # purl playground
 
 Validate, explain, build and convert **Package URLs** (purl, [ECMA-427](https://ecma-tc54.github.io/ECMA-427/) 2nd edition) in your browser.
